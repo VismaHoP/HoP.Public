@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ${registryURL}/h2o.web:1104
+          image: ${registryURL}/h2o.web:1105
           env:               
             - name: HTTPD_WEBROUTER
               valueFrom:
