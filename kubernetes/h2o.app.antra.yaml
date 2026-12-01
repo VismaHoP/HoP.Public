@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: antra
-          image: ${registryURL}/h2o.app.antra:843
+          image: ${registryURL}/h2o.app.antra:844
           env:
             - name: H2OGateWay
               valueFrom:
