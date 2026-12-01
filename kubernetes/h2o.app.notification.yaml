@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: notification
-          image: ${registryURL}/h2o.app.notification:297
+          image: ${registryURL}/h2o.app.notification:298
           env:
             - name: H2OGateWay
               valueFrom:
