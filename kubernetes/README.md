@@ -119,7 +119,7 @@ Neizmantojiet to tieši ar `kubectl apply` (satur novecojušu `resourceVersion`/
    ```
 3. Pielietojam manifestus:
    ```bash
-   kubectl apply -k .
+   kubectl apply -f .
    ```
 4. Restartējam visus mikroservisus, kuri izmanto `hop-secrets-*`:
    ```bash
