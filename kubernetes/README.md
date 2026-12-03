@@ -85,6 +85,41 @@ Pirmo reizi startējot HoP, ir nepieciešams ievērot **sekojošu secību**:
    ```
 
 ---
+## Pirmā pieteikšanās pēc instalācijas: īslaicīga izrakstīšanās
+
+Pēc HoP pirmās startēšanas, kad ir izpildīts `hop.secretsjob.yaml`, pieteikšanās caur `#!/elmar` **pirmās 15–20 minūtes var nedarboties**. Pieteikšanās izdodas, bet lietotājs uzreiz tiek izrakstīts un atgriezts uz pieteikšanās lapu.
+
+Tā ir sagaidāma uzvedība, nevis instalācijas kļūda. Pēc aiztures pieteikšanās sāk darboties pati, bez papildu darbībām.
+
+### Iemesls
+
+- Mikroservisi `auth`, `gateway`, `menu` un `webrouter` katrs glabā savu auditoriju (*audience*) kešatmiņu ar klientu identifikatoriem.
+- Kešatmiņa tiek atjaunota ik pēc 300 sekundēm, katram mikroservisam savā laikā.
+- Web klients kešatmiņās parādās aptuveni **14 minūtes pēc tam, kad Secrets Job ir pabeigts** (novērots vairākās instalācijās). Pēc tam katrs mikroserviss to ielādē savā nākamajā atjaunošanas reizē.
+- Kamēr web klienta nav `menu` un `webrouter` kešatmiņā, `menu` noraida pieteikšanās marķieri (*token*), un lietotājs tiek izrakstīts.
+
+### Ko darīt
+
+1. Pēc Secrets Job pabeigšanas pagaidiet **15–20 minūtes**.
+2. Pārbaudiet kešatmiņu stāvokli:
+   ```bash
+   for d in auth gateway menu webrouter; do
+     echo "$d: $(kubectl logs deploy/$d | grep 'now contains' | tail -1 | grep -o 'contains [0-9]*')"
+   done
+   ```
+   Pieteikties var, kad visiem četriem mikroservisiem ir `contains 1`.
+3. Ja `auth`, `gateway` un `menu` jau rāda `contains 1`, bet `webrouter` vēl rāda `contains 0`, gaidīšanu var saīsināt:
+   ```bash
+   kubectl rollout restart deployment/webrouter
+   ```
+   Pārstartēts mikroserviss kešatmiņu ielādē uzreiz.
+
+### Ko nedarīt
+
+- **Nepārstartējiet mikroservisus, kamēr `auth` un `gateway` vēl rāda `contains 0`.** Tie ielādēs tukšu kešatmiņu, tāpēc gaidīšana nesaīsināsies. Pārstartēts `webrouter` paliks ar 0 līdz nākamajai atjaunošanai.
+- **Nepārstartējiet `gateway`.** Pēc tā pārstartēšanas visiem mikroservisiem ir jāreģistrējas no jauna, tāpēc arī tie visi ir jāpārstartē.
+- **Šī aizture nav saistīta ar licenci.** Elmar administratora pieteikšanās darbojas arī tad, kad licence vēl nav ielādēta un datubāzē vēl nav auditorijas un lietotāju.
+---
 
 ## Atjaunināšana (Upgrade)
 
