@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: signatureconfiguration
-          image: ${registryURL}/signatureconfiguration:654
+          image: ${registryURL}/signatureconfiguration:655
           env:
             - name: ASPNETCORE_URLS
               valueFrom:
