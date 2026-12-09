@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: training
-          image: ${registryURL}/h2o.app.training:620
+          image: ${registryURL}/h2o.app.training:621
           env:
             - name: H2OGateWay
               valueFrom:
