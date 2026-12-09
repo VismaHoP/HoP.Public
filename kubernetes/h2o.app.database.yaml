@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: database
-          image: ${registryURL}/h2o.app.database:824
+          image: ${registryURL}/h2o.app.database:825
           env:
             - name: H2OGateWay
               valueFrom:
