@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: taskmatres
-          image: ${registryURL}/h2o.app.task.matres:393
+          image: ${registryURL}/h2o.app.task.matres:394
           env:
             - name: H2OGateWay
               valueFrom:
