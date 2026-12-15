@@ -10,28 +10,26 @@ data:
       port: 8092
     management:
       tracing:
-        enabled: false
+        export:
+          enabled: false
+          zipkin:
+            enabled: false
     spring:
       servlet:
         multipart:
-          maxFileSize: 1000MB
-          maxRequestSize: 1000MB
           max-file-size: 1000MB
           max-request-size: 1000MB
-      sleuth:
-        web:
-          client:
-            enabled: true
-        propagation:
-          type: B3
       jpa:
         properties:
           hibernate:
             generate_statistics: false
-      zipkin:
-        enabled: false
       main:
         allow-bean-definition-overriding: true
+    springdoc:
+      api-docs:
+        enabled: false
+      swagger-ui:
+        enabled: false
     signatureServices:
       signatureIsAddedAsynchronouslyToContainer: true
       timeout: 30000
@@ -68,7 +66,6 @@ data:
       hostUrl: https://rp-api.smart-id.com/v3/
       relyingPartyUUID: ${relyingPartyUUID}
       relyingPartyName: ${relyingPartyName}
-      delay: 3000
       trustedCertificates: classpath:trusted_certificates.jks
       trustAnchorsCertificates: classpath:sid_trusted_CA.jks
       schemaName: smart-id
@@ -77,9 +74,6 @@ data:
         display-text: ${displayText}
     hsm:
       enabled: false
-      pkcs11ModulePath: "C:/1Program Files/SafeNet/LunaClient/cryptoki.dll"
-      partitionPin: 
-      slotIndex: 0
     hystrix:
       command:
         default:
@@ -122,11 +116,14 @@ data:
         root: DEBUG
         # Keep always debug
         ee.digitalmind: DEBUG
+        brave.Tracer: INFO
         # Suppress other noisy loggers
         org.apache.coyote.http11: INFO
         org.apache.tomcat: INFO
         org.apache.catalina: INFO
-        org.apache.hc.client5.http: INFO
+        org.apache.hc.client5.http.wire: INFO
+        org.apache.hc.client5.http.headers: INFO
+        org.apache.hc.client5.http.impl.classic.ProtocolExec: INFO
         org.apache.http.impl.conn.PoolingHttpClientConnectionManager: INFO
         com.hazelcast.spi.impl.operationservice.impl.InvocationMonitor: INFO
         com.hazelcast.internal: INFO
@@ -139,18 +136,6 @@ data:
         # Digidoc4j
         org.digidoc4j.impl.asic.tsl.LazyTslCertificateSource: INFO
     logRequests: false
-    timestamp:
-      timestampProviders:
-        -
-          tspSource: https://tsa-com.eparaksts.lv/
-          authentications:
-            - protocol: https
-              host: tsa-com.eparaksts.lv
-              port: 443
-              scheme: Basic
-              realm: KeyOneSystem
-              username: username
-              password: password
   digidoc4j-custom.yaml: |
     TRUSTED_TERRITORIES: EE, LV, LT
 ---
@@ -172,7 +157,7 @@ spec:
     spec:
       containers:
       - name: dmss-container-and-signature
-        image: trustlynx/container-signature-service:26.15.1.0
+        image: trustlynx/container-signature-service:26.28.2.1
         env:
         - name: SPRING_CONFIG_LOCATION
           value: /confs/application.yml

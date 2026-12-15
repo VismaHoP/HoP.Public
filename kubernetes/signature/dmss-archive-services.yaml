@@ -9,15 +9,10 @@ data:
     server:
       port: 8090
     spring:
-      sleuth:
-        propagation:
-          type: B3
       application:
         name: dmss-archive-services
       servlet:
         multipart:
-          maxFileSize: 1000MB
-          maxRequestSize: 1000MB
           max-file-size: 1000MB
           max-request-size: 1000MB
       datasource:
@@ -34,35 +29,32 @@ data:
             generate_statistics: false
       liquibase:
         change-log: classpath:liquibase-changeLog.xml
-      zipkin:
-        enabled: false
     management:
-      security:
-    #    enabled: false
       health:
         probes:
           enabled: true
       tracing:
-        enabled: false
+        export:
+          enabled: false
+          zipkin:
+            enabled: false
     springdoc:
+      api-docs:
+        enabled: false
       swagger-ui:
-        use-root-path: true
+        enabled: false
     auth-providers:
       - name: ot_ticket
         type: "OT_TICKET"
         
     authentication:
       documentAccess:
-        enabled: false
         identificationCodeHeaderName: "identificationCode"
         documentIdHeaderName: "documentId"
-        rootRelativeUrl: /v1/auth/user
       jwt:
         enabled: false
-        validation: false
         headerName: X-User-Context
         systemCodeNameInClaim: appName
-        authorizationClaim: appName
         private: false
         secret: ""
     certificateService:
@@ -72,10 +64,8 @@ data:
       cron: "0 0 0 21 2 ?"
       url: ""
     logRequests: false
-    fileMimeTypesAndExtensions: classpath:mime.types
     requestMappings: /confs/requestmappings.json
     opentext:
-      retryCount401: 3
       transformSpecJsonPath:
         cateogries: file:/confs/mappings.json
         docBody: classpath:metaForDoc.json
@@ -86,15 +76,17 @@ data:
           url: http://dmss-archive-services-fallback:8095/api
           type: EXTERNAL_FILE_SYSTEM
           priority: 1
+          unidentified-callers:
+            admit: true
+            reason: "no API key specified"
     archive-general-settings:
       database:
         enabled: false
       # Can use SEQUENCE or UID if database is enabled. Without database one can use UNMODIFIED or PREFIX values.
       externalIdType: UNMODIFIED
     synchronisation:
-      cron: "5 * * * * ?"
-      maxRetry: 100
-      factory: 3
+      enabled: false
+      cron: "-"
     logging:
       pattern:
         console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%X{traceId}/%X{spanId}] %-5p [%t] %logger{36} - %msg%n'
@@ -106,14 +98,17 @@ data:
         # Suppress Apache HttpClient wire logging
         org.apache.hc.client5.http: INFO
         # Suppress other noisy loggers
+        brave.Tracer: INFO
         org.apache.coyote.http11: INFO
         org.apache.tomcat: INFO
+        org.apache.tomcat.util.net: INFO
         org.hibernate.engine: INFO
         org.hibernate.orm.sql.ast: INFO
         org.hibernate.orm.core: INFO
         org.hibernate.session.metrics: INFO
         org.springframework.orm.jpa.support.OpenEntityManagerInViewInterceptor: INFO
         org.springframework.orm.jpa.JpaTransactionManager: INFO
+        org.springframework.web.servlet: INFO
         com.trustlynx.autoconfigure.RequestTracingFilter: INFO
         com.zaxxer.hikari.pool.HikariPool: INFO
   mappings.json: |
@@ -152,7 +147,7 @@ spec:
     spec:
       containers:
       - name: dmss-archive-services
-        image: trustlynx/dmss-archive-services:26.0.0.1
+        image: trustlynx/dmss-archive-services:26.11.2.0
         env:
         - name: SPRING_CONFIG_LOCATION
           value: /confs/
