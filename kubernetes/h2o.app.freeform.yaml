@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: freeform
-          image: ${registryURL}/h2o.app.freeform:424
+          image: ${registryURL}/h2o.app.freeform:425
           env:
             - name: H2OGateWay
               valueFrom:
