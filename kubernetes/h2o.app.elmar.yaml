@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: elmar
-          image: ${registryURL}/h2o.app.elmar:531
+          image: ${registryURL}/h2o.app.elmar:533
           env:
             - name: H2OGateWay
               valueFrom:
