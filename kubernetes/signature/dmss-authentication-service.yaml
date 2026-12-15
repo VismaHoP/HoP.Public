@@ -14,11 +14,16 @@ data:
         file: classpath:digidoc4j-custom.yaml
         preferAiaOcsp: true
         issuers:
+    loginStart:
+      rateLimit:
+        cooldownSeconds: 3
+        maxPerWindow: 20
+        windowMinutes: 1
+        totalPerWindow: 0
     smartId:
       hostUrl: https://rp-api.smart-id.com/v3/
       relyingPartyUUID: ${relyingPartyUUID}
       relyingPartyName: ${relyingPartyName}
-      delay: 3000
       trustedCertificates: classpath:trusted_certificates.jks
       trustAnchorsCertificates: classpath:sid_trusted_CA.jks
       schemaName: smart-id
@@ -50,6 +55,7 @@ data:
         root: DEBUG
         # Keep always debug
         ee.digitalmind: DEBUG
+        brave.Tracer: INFO
         # Suppress other noisy loggers
         org.apache.coyote.http11: INFO
         org.apache.tomcat: INFO
@@ -60,14 +66,16 @@ data:
         com.trustlynx.autoconfigure.RequestTracingFilter: INFO
         com.hazelcast.internal.partition.InternalPartitionService: INFO
         com.hazelcast.internal.cluster.impl.MembershipManager: INFO
-    spring:
-      sleuth:
-        propagation:
-          type: B3
-      zipkin:
-        enabled: false
     management:
       tracing:
+        export:
+          enabled: false
+          zipkin:
+            enabled: false
+    springdoc:
+      api-docs:
+        enabled: false
+      swagger-ui:
         enabled: false
 ---
 # Deployment
@@ -88,7 +96,7 @@ spec:
     spec:
       containers:
       - name: dmss-authentication-service
-        image: trustlynx/dmss-authentication-service:26.0.2
+        image: trustlynx/dmss-authentication-service:26.7.10
         env:
         - name: SPRING_CONFIG_LOCATION
           value: /confs/application.yml
