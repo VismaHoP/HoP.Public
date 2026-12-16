@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: ftg
-          image: ${registryURL}/h2o.app.ftg:776
+          image: ${registryURL}/h2o.app.ftg:778
           env:
             - name: H2OGateWay
               valueFrom:
