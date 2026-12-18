@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: webrouter
-          image: ${registryURL}/h2o.app.webrouter:692
+          image: ${registryURL}/h2o.app.webrouter:693
           env:
             - name: H2OGateWay
               valueFrom:
