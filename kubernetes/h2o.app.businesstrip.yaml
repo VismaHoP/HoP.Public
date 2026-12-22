@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: businesstrip
-          image: ${registryURL}/h2o.app.businesstrip:2127
+          image: ${registryURL}/h2o.app.businesstrip:2130
           env:
             - name: H2OGateWay
               valueFrom:
