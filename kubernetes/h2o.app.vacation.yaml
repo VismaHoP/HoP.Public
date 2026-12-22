@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: vacation
-          image: ${registryURL}/h2o.app.vacation:551
+          image: ${registryURL}/h2o.app.vacation:552
           env:
             - name: H2OGateWay
               valueFrom:
