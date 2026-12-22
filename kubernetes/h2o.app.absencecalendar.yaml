@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: absencecalendar
-          image: ${registryURL}/h2o.app.absencecalendar:1040
+          image: ${registryURL}/h2o.app.absencecalendar:1041
           env:
             - name: H2OGateWay
               valueFrom:
