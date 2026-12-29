@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cnsindividualinventory-postgres
+  labels:
+    app: cnsindividualinventory-postgres
+spec:
+  clusterIP: None
+  selector:
+    app: cnsindividualinventory-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cnsindividualinventory-postgres
+  labels:
+    app: cnsindividualinventory-postgres
+spec:
+  serviceName: cnsindividualinventory-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cnsindividualinventory-postgres
+  template:
+    metadata:
+      labels:
+        app: cnsindividualinventory-postgres
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:17
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: cnsindividualinventory
+            - name: POSTGRES_DB
+              value: individual_inventory
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cnsindividualinventory-postgres
+                  key: password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          startupProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, cnsindividualinventory, -d, individual_inventory]
+            periodSeconds: 5
+            failureThreshold: 60
+            timeoutSeconds: 5
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, cnsindividualinventory, -d, individual_inventory]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, cnsindividualinventory, -d, individual_inventory]
+            periodSeconds: 20
+            failureThreshold: 6
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cnsindividualinventory-postgres
+spec:
+  podSelector:
+    matchLabels:
+      app: cnsindividualinventory-postgres
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: cnsindividualinventory
+      ports:
+        - protocol: TCP
+          port: postgres

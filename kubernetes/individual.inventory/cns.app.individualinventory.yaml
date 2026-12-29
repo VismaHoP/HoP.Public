@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cnsindividualinventory
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: cnsindividualinventory-registry
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cnsindividualinventory
+  labels:
+    app: cnsindividualinventory
+spec:
+  selector:
+    app: cnsindividualinventory
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cnsindividualinventory
+data:
+  H2OGateWay: 'http://gateway:8080/'
+  H2OApplicationHost: 'http://cnsindividualinventory:8080'
+  ListenUrls__0: 'http://0.0.0.0:8080/'
+  LogConsoleMinLevel: 'Info'
+  LogFileMinLevel: 'Off'
+  LogFileDirectory: '/var/log/hop'
+  Caching__Enabled: 'true'
+  NotificationSettings__IsEnabled: 'false'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cnsindividualinventory
+  labels:
+    app: cnsindividualinventory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cnsindividualinventory
+  template:
+    metadata:
+      labels:
+        app: cnsindividualinventory
+    spec:
+      serviceAccountName: cnsindividualinventory
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cnsindividualinventory
+          image: ${registryURL}/cns.app.individualinventory:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: cnsindividualinventory
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /api/microservice/health/live
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/microservice/health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/microservice/health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: app-secrets
+              mountPath: /app/appsettings.Secrets.json
+              subPath: appsettings.Secrets.json
+              readOnly: true
+            - name: tenant-settings
+              mountPath: /app/appsettings.Production.json
+              subPath: appsettings.Production.json
+              readOnly: true
+            - name: logs
+              mountPath: /var/log/hop
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: app-secrets
+          secret:
+            secretName: hop-secrets-cnsindividualinventory
+            defaultMode: 0440
+            items:
+              - key: appsettings.Secrets.json
+                path: appsettings.Secrets.json
+        - name: tenant-settings
+          secret:
+            secretName: cnsindividualinventory-tenants
+            defaultMode: 0440
+            items:
+              - key: appsettings.Secrets.json
+                path: appsettings.Production.json
+        - name: logs
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

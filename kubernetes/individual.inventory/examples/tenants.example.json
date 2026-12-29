@@ -1,0 +1,23 @@
+{
+  "Tenants": [
+    {
+      "Id": 1,
+      "ClientId": "<Gateway klienta ID>",
+      "FirmId": 10,
+      "ConnectionString": "Host=cnsindividualinventory-postgres;Port=5432;Database=<datubāze>;Username=cnsindividualinventory;Password=<parole>",
+      "RestLogin": "<Horizon lietotājs>",
+      "FtgHost": "http://ftg:8080",
+      "CalendarID": 1,
+      "SchemaPk": 12345,
+      "InventoryMovingDocumentTemplateCode": "<sagataves kods>",
+      "ResponsiblePersonDocTypeCode": "<dokumenta tipa kods>",
+      "PrincipalRequestsUnit": [ "<struktūrvienības kods>" ],
+      "ResponsibleUserTypeCodes": [ "<tipa kods>" ],
+      "InventoryUserCodes": [ "<tipa kods>" ],
+      "UserTypeForNewInventoryResponsible": "<tipa kods>",
+      "RequestApproverIsSuperuser": "",
+      "ForwardRequestToSuperuser": "",
+      "RequestsSuperuser": ""
+    }
+  ]
+}

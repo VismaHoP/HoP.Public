@@ -1,0 +1,7 @@
+{
+  "ApplicationSecret": "<vērtība>",
+  "ApplicationSignature": {
+    "Password": "<vērtība>",
+    "PrivateKey": "<vērtība>"
+  }
+}
