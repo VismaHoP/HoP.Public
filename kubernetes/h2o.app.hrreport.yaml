@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: hrreport
-          image: ${registryURL}/h2o.app.hrreport:107
+          image: ${registryURL}/h2o.app.hrreport:108
           env:
             - name: H2OGateWay
               valueFrom:
