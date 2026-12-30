@@ -63,7 +63,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cnsindividualinventory
-          image: ${registryURL}/cns.app.individualinventory:latest
+          image: ${registryURL}/cns.app.individualinventory:1.0.2
           ports:
             - name: http
               containerPort: 8080
